@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 2 Quiz - Linear Search Mechanics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Theme System */
+        :root {
+            --primary-green: #10b981;
+            --primary-cyan: #06b6d4;
+            --primary-purple: #8b5cf6;
+            --dark-bg: #0a0a0a;
+            --card-bg: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border-color: #2a2a2a;
+            --nav-bg: rgba(10, 10, 10, 0.8);
+            --editor-bg: #0d0d0d;
+        }
+
+        [data-theme="light"] {
+            --dark-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+            --nav-bg: rgba(248, 250, 252, 0.8);
+            --editor-bg: #f1f5f9;
+        }
+
+        [data-theme="blue"] {
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --nav-bg: rgba(15, 23, 42, 0.8);
+            --editor-bg: #0b1120;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: var(--nav-bg); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-container {
+            max-width: 1400px; margin: 0 auto; padding: 1.2rem 2rem;
+            display: flex; justify-content: space-between; align-items: center; position: relative;
+        }
+
+        .logo { display: flex; align-items: center; gap: 0.5rem; font-size: 1.3rem; font-weight: 700; z-index: 2; }
+        .logo-icon { width: 35px; height: 35px; background: linear-gradient(135deg, var(--primary-green), var(--primary-cyan)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: #fff; }
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; z-index: 2; }
+        .nav-links a { color: var(--text-primary); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color 0.3s; position: relative; }
+        .nav-links a:hover { color: var(--primary-green); }
+
+        .theme-toggle {
+            background: var(--border-color); border: 1px solid var(--border-color); color: var(--text-primary);
+            cursor: pointer; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; z-index: 2; transition: all 0.3s ease;
+        }
+        .theme-toggle:hover { border-color: var(--primary-green); background: rgba(16, 185, 129, 0.1); }
+        .theme-toggle svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+        /* Blobs */
+        .gradient-blob { position: absolute; top: 0; left: 0; width: 600px; height: 400px; background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.4) 0%, rgba(6, 182, 212, 0.3) 30%, transparent 100%); border-radius: 50%; transform: translate(-50%, -50%); opacity: 0; transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; filter: blur(60px); z-index: 0; }
+        .nav-container:hover .gradient-blob { opacity: 1; }
+
+        /* --- Root Variables (Dark Theme) --- */
+        :root {
+            --primary-green: #10b981;
+            --primary-cyan: #06b6d4;
+            --primary-purple: #8b5cf6;
+            --dark-bg: #0a0a0a;
+            --card-bg: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border-color: #2a2a2a;
+            --nav-bg: rgba(10, 10, 10, 0.8);
+            --editor-bg: #0d0d0d;
+            --accent-blue: #00FFFF;
+            --accent-orange: #FF8C00;
+            --accent-green: #00FF7F;
+            --accent-red: #FF4136;
+            --text-light: #E0E0E0;
+            --text-white: #FFFFFF;
+            --text-subtle: #99A1B3;
+            --shadow-glow-blue: rgba(0, 255, 255, 0.3);
+            --shadow-glow-orange: rgba(255, 140, 0, 0.3);
+            --shadow-dark: rgba(0, 0, 0, 0.6);
+        }
+
+        /* Light Theme */
+        [data-theme="light"] {
+            --dark-bg: rgb(226 230 228);
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+            --nav-bg: rgba(248, 250, 252, 0.8);
+            --editor-bg: #f1f5f9;
+            --accent-blue: #0052cc;
+            --accent-orange: #ea580c;
+            --accent-green: #059669;
+            --accent-red: #dc2626;
+            --text-light: #1f2937;
+            --text-white: #000000;
+            --text-subtle: #374151;
+            --shadow-glow-blue: rgba(0, 82, 204, 0.2);
+            --shadow-glow-orange: rgba(234, 88, 12, 0.15);
+            --shadow-dark: rgba(0, 0, 0, 0.08);
+        }
+
+        /* Professional Blue Theme */
+        [data-theme="blue"] {
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --nav-bg: rgba(15, 23, 42, 0.8);
+            --editor-bg: #0b1120;
+            --accent-blue: #0ea5e9;
+            --accent-orange: #f97316;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --text-light: #e2e8f0;
+            --text-white: #f1f5f9;
+            --text-subtle: #64748b;
+            --shadow-glow-blue: rgba(14, 165, 233, 0.2);
+            --shadow-glow-orange: rgba(249, 115, 22, 0.15);
+            --shadow-dark: rgba(0, 0, 0, 0.2);
+        }
+
+
+        body {
+            font-family: "Inter", sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            padding-top: 100px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .background-pattern {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--dark-bg);
+            z-index: -1;
+            transition: background-color 0.3s ease;
+        }
+
+        .quiz-container {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, rgba(16, 185, 129, 0.03) 100%);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(139, 92, 246, 0.15), inset 1px 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1.5px solid var(--border-color);
+            padding: 40px;
+            width: 90%;
+            max-width: 1100px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+        
+        [data-theme="light"] .quiz-container {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.02) 0%, rgba(16, 185, 129, 0.01) 100%);
+            box-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.08), inset 1px 1px 0 rgba(255, 255, 255, 0.5);
+        }
+        
+        [data-theme="blue"] .quiz-container {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.3) 100%);
+            box-shadow: 0 8px 32px 0 rgba(14, 165, 233, 0.2), inset 1px 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .quiz-header h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-primary);
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            transition: all 0.3s ease;
+        }
+        
+
+        .progress-bar {
+            width: 100%; height: 12px;
+            background: var(--border-color);
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            transition: all 0.3s ease;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-green), var(--primary-cyan), var(--primary-purple));
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5), inset 0 0 5px rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .question-card { margin-top: 20px; text-align: left; }
+        
+        #question {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        #options button {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 14px 16px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            background: rgba(139, 92, 246, 0.03);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        #options button:hover:not(:disabled) {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: var(--primary-cyan);
+            color: var(--text-primary);
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
+        }
+        
+        .correct { background-color: rgba(16, 185, 129, 0.15) !important; border-color: var(--primary-green) !important; color: var(--text-primary); box-shadow: 0 0 10px rgba(16, 185, 129, 0.2) !important; }
+        .incorrect { background-color: rgba(239, 68, 68, 0.15) !important; border-color: #ef4444 !important; color: var(--text-primary); box-shadow: 0 0 10px rgba(239, 68, 68, 0.2) !important; }
+        .correct, .incorrect { pointer-events: none !important; }
+
+        .navigation-controls { display: flex; gap: 10px; margin-top: 20px; }
+        .navigation-controls button {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-primary);
+            font-weight: 700;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 20px;
+            cursor: pointer;
+            flex-grow: 1;
+            transition: background 0.2s;
+            background: linear-gradient(135deg, var(--primary-green), var(--primary-cyan));
+        }
+
+        #next-btn { background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple)); transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3); }
+        #next-btn:hover:not(:disabled) { background: linear-gradient(135deg, var(--primary-purple), var(--primary-cyan)); box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5); transform: translateY(-2px); }
+        #previous-btn { background: linear-gradient(135deg, var(--primary-green), var(--primary-cyan)); transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+        #previous-btn:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5); transform: translateY(-2px); }
+        #previous-btn:disabled, #next-btn:disabled { background: var(--border-color); color: var(--text-secondary); cursor: not-allowed; box-shadow: none; }
+
+        .modal {
+            position: fixed; top: 0; left: 0; height: 100%; width: 100%;
+            display: flex; justify-content: center; align-items: center;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 1000;
+        }
+
+        .hidden { display: none; }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, rgba(16, 185, 129, 0.03) 100%);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1.5px solid var(--border-color);
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px 0 rgba(139, 92, 246, 0.2);
+            color: white;
+        }
+
+        [data-theme="light"] .modal-content {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.02) 0%, rgba(16, 185, 129, 0.01) 100%);
+            box-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.08), inset 1px 1px 0 rgba(255, 255, 255, 0.5);
+        }
+        
+        [data-theme="blue"] .modal-content {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.3) 100%);
+            box-shadow: 0 8px 32px 0 rgba(14, 165, 233, 0.2), inset 1px 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .modal-content h3 { font-family: 'Orbitron', sans-serif; color: var(--primary-purple); margin-bottom: 1rem; }
+
+        .modal-btn {
+            font-family: 'Orbitron', sans-serif;
+            color:#0b1120;
+            font-weight: 700;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-top: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
+
+        #level-3-btn { background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple)); box-shadow: 0 0 15px var(--shadow-glow-blue); }
+        #retry-btn { background: linear-gradient(135deg, var(--primary-green), var(--primary-cyan)); box-shadow: 0 0 15px var(--shadow-glow-orange); }
+
+        #rationale-container {
+            margin-top: 1.5rem;
+            padding: 14px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(139, 92, 246, 0.05) 100%);
+            border: 1.5px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 0 10px rgba(139, 92, 246, 0.1);
+        }
+        #rationale-text { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; }
+        #rationale-text strong { color: var(--primary-purple); font-weight: 600; }
+
+        /* Learning Journey */
+        .journey { text-align: center; margin: 4rem 0; padding: 3rem 2rem; background: linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, rgba(16, 185, 129, 0.03) 100%); border-radius: 20px; border: 1px solid var(--border-color); }
+        .journey h3 { font-size: 2rem; margin-bottom: 1rem; background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .journey h3 .highlight { background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .journey-subtitle { color: var(--text-secondary); margin-bottom: 3rem; }
+        .journey-steps { display: flex; justify-content: center; align-items: center; gap: 1rem; max-width: 1000px; margin: 0 auto; flex-wrap: wrap; }
+        .step { text-align: center; opacity: 0; transform: translateY(20px); }
+        .journey .step { cursor: pointer; padding: 10px; }
+        .journey .step:hover .step-icon { transform: translateY(-6px) scale(1.04); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+        .journey .step:focus { outline: 3px solid rgba(16,185,129,0.12); outline-offset: 6px; border-radius: 12px; }
+        .step.animate { opacity: 1; transform: translateY(0); transition: all 0.6s ease; }
+        .step-icon { width: 80px; height: 80px; border-radius: 50%; background: var(--card-bg); border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.8rem; transition: all 0.3s; }
+        .step:nth-child(1) .step-icon { border-color: var(--primary-green); background: rgba(16, 185, 129, 0.1); }
+        .step:nth-child(3) .step-icon { border-color: var(--primary-cyan); background: rgba(6, 182, 212, 0.1); }
+        .step:nth-child(5) .step-icon { border-color: var(--primary-purple); background: rgba(139, 92, 246, 0.1); }
+        .step:nth-child(7) .step-icon { border-color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+        .step:nth-child(9) .step-icon { border-color: #ec4899; background: rgba(236, 72, 153, 0.1); }
+        .step-connector { width: 60px; height: 2px; background: linear-gradient(90deg, var(--border-color), transparent); }
+        .step h4 { margin: 0.5rem 0 0.25rem; color: var(--text-primary); font-weight: 600; }
+        .step p { margin: 0; color: var(--text-secondary); font-size: 0.85rem; }
+        </style>
+    </head>
+<body>
+    <div class="background-pattern"></div>
+    
+    <nav>
+        <div class="nav-container">
+            <div class="gradient-blob"></div>
+            <div class="logo">
+                <div class="logo-icon">&lt;/&gt;</div>
+                <span>CODEANIME</span>
+            </div>
+            
+            <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+                <svg viewBox="0 0 24 24" id="themeIcon">
+                    <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+                </svg>
+            </button>
+        </div>
+    </nav>
+    
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h2>Linear Search Quiz</h2>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <p id="question"></p>
+            <div id="options"></div>
+            <div id="rationale-container" class="hidden">
+                <p id="rationale-text"><strong>Analysis:</strong> <span id="rationale-content"></span></p>
+            </div>
+            
+            <div class="navigation-controls">
+                <button id="previous-btn" disabled>Previous</button>
+                <button id="next-btn" disabled>Next</button>
+            </div>
+        </div>
+
+        <div id="result-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3 id="result-title"></h3>
+                <p id="result-text"></p>
+                <div id="modal-actions"></div>
+            </div>
+        </div>
+
+        <div class="journey">
+            <h3>Your Learning <span class="highlight">Journey</span></h3>
+            <div class="journey-steps">
+                <div class="step" role="button" tabindex="0" data-href="linearSearch1.html"><div class="step-icon">📖</div><h4>Step 1</h4><p>Learn Basics</p></div><div class="step-connector"></div>
+                <div class="step" role="button" tabindex="0" data-href="linearSearchVis.html"><div class="step-icon">▶️</div><h4>Step 2</h4><p>Visualize Algorithm</p></div><div class="step-connector"></div>
+                <div class="step" role="button" tabindex="0" data-href="linearSearchQuiz.html"><div class="step-icon">🎓</div><h4>Step 3</h4><p>Take Quiz</p></div><div class="step-connector"></div>
+                <div class="step" role="button" tabindex="0" data-href="linearSearchCode.html"><div class="step-icon">&lt;/&gt;</div><h4>Step 4</h4><p>Write Code</p></div><div class="step-connector"></div>
+                <div class="step" role="button" tabindex="0" data-href="linearSearchMastery.html"><div class="step-icon">🏆</div><h4>Step 5</h4><p>Master Topic</p></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== Quiz Data (All 10 Questions Merged) =====
+        const quizData = [
+        // --- Easy ---
+        { 
+            question: "What is the Big O time complexity for the worst-case scenario of a Linear Search?", 
+            answerOptions: [
+                { text: "O(1)", rationale: "O(1) is constant time, typically the best case for Linear Search (when the element is the first one).", isCorrect: false },
+                { text: "O(N)", rationale: "In the worst case (element is last or not present), Linear Search checks every N element, resulting in linear time complexity, O(N).", isCorrect: true },
+                { text: "O(log N)", rationale: "O(log N) is the complexity for Binary Search.", isCorrect: false },
+                { text: "O(N^2)", rationale: "O(N^2) is typically the complexity for inefficient sorting algorithms.", isCorrect: false }
+            ], 
+            hint: "Consider the scenario where the element you're looking for is the very last one.",
+        },
+        // --- Easy ---
+        { 
+            question: "What is the primary action Linear Search performs to find a target element?", 
+            answerOptions: [
+                { text: "It repeatedly divides the search space in half.", rationale: "This describes Binary Search.", isCorrect: false },
+                { text: "It begins at the first element and sequentially checks every element until a match is found.", rationale: "This sequential, step-by-step checking is the definition of Linear Search.", isCorrect: true },
+                { text: "It uses hashing to jump directly to the target's memory location.", rationale: "This describes a Hash Table lookup.", isCorrect: false },
+                { text: "It requires the data to be perfectly sorted before starting.", rationale: "Linear Search works on unsorted data, which is one of its advantages.", isCorrect: false }
+            ], 
+            hint: "Think about the common name: 'Sequential Search'.",
+        },
+        // --- Easy (True/False) ---
+        { 
+            question: "True or False: Linear Search requires the dataset to be sorted.", 
+            answerOptions: [
+                { text: "True", rationale: "Linear Search works equally well on both sorted and unsorted data.", isCorrect: false },
+                { text: "False", rationale: "Unlike Binary Search, Linear Search checks every element, so the order of the elements is irrelevant to its correctness.", isCorrect: true }
+            ], 
+            hint: "Its flexibility is one reason it's used when data isn't pre-sorted.",
+        },
+        // --- Medium ---
+        { 
+            question: "In an array of 100 elements, what is the **best-case** number of comparisons for Linear Search?", 
+            answerOptions: [
+                { text: "1", rationale: "The best case occurs when the target element is the first element in the list, requiring only one comparison.", isCorrect: true },
+                { text: "50", rationale: "50 is the average number of comparisons (N/2).", isCorrect: false },
+                { text: "7", rationale: "7 is the maximum number of comparisons for Binary Search ($\log_2(100) \approx 6.64$ rounded up).", isCorrect: false },
+                { text: "100", rationale: "100 is the maximum number of comparisons (worst case).", isCorrect: false }
+            ], 
+            hint: "Consider where the target element must be located for the search to stop immediately.",
+        },
+        // --- Medium ---
+        { 
+            question: "What is the time complexity of Linear Search on a Linked List, assuming the target element is not present?", 
+            answerOptions: [
+                { text: "O(1)", rationale: "Finding an element in a Linked List always requires traversing the nodes.", isCorrect: false },
+                { text: "O(log N)", rationale: "Linked Lists do not support the random access required for O(log N) search.", isCorrect: false },
+                { text: "O(N)", rationale: "Since the element is not present, every node in the N-sized list must be checked, resulting in O(N) worst-case time.", isCorrect: true },
+                { text: "O(N^2)", rationale: "The search does not involve nested loops for comparison.", isCorrect: false }
+            ], 
+            hint: "Since Linked Lists require traversal, the complexity depends linearly on the number of nodes.",
+        },
+        // --- Medium (Scenario Analysis) ---
+        { 
+            question: "You have an array of 5,000,000 elements. You are searching for the very first element (index 0). What is the time complexity of this search using Linear Search?", 
+            answerOptions: [
+                { text: "O(N)", rationale: "While the overall worst-case is O(N), for this specific best-case scenario, the operation is O(1).", isCorrect: false },
+                { text: "O(log N)", rationale: "Binary Search would take O(log N), but Linear Search finds it immediately.", isCorrect: false },
+                { text: "O(1)", rationale: "Since the element is found in the first step (regardless of N's size), the time taken is constant, O(1).", isCorrect: true },
+                { text: "O(10)", rationale: "Time complexity is measured by growth rate, not a specific count.", isCorrect: false }
+            ], 
+            hint: "Time complexity focuses on how time scales with input size, but remember the concept of best case vs. worst case.",
+        },
+        // --- Medium ---
+        { 
+            question: "For a very small array (N < 10), which search algorithm is often preferred in practical programming?", 
+            answerOptions: [
+                { text: "Binary Search", rationale: "Binary search's setup/sorting overhead often outweighs its search speed advantage for tiny arrays.", isCorrect: false },
+                { text: "Linear Search", rationale: "For tiny arrays, the simplicity and low overhead of Linear Search make it faster than setting up and running Binary Search.", isCorrect: true },
+                { text: "Hash Search", rationale: "Hashing setup is too complex for this size.", isCorrect: false },
+                { text: "Interpolation Search", rationale: "This search is too complex and only marginally better than Binary Search on specific distributions.", isCorrect: false }
+            ], 
+            hint: "Consider the trade-off between algorithm complexity and array size.",
+        },
+        // --- Hard ---
+        { 
+            question: "What is the advantage of using Linear Search over Binary Search when the dataset is frequently updated (elements are added or removed)?", 
+            answerOptions: [
+                { text: "Linear Search uses less memory.", rationale: "Memory usage is similar and not the main factor here.", isCorrect: false },
+                { text: "Linear Search's best-case time is faster.", rationale: "Both have an O(1) best case, but frequent updates are the factor.", isCorrect: false },
+                { text: "It avoids the O(N log N) or O(N^2) cost of re-sorting the data after every update.", rationale: "Binary Search requires a sorted array; Linear Search does not, eliminating the costly re-sorting step.", isCorrect: true },
+                { text: "Linear Search is easier to implement recursively.", rationale: "Implementation style is irrelevant to performance in this context.", isCorrect: false }
+            ], 
+            hint: "The key difference between the two is the requirement for a sorted list.",
+        },
+        // --- Hard (Code Analysis) ---
+        { 
+            question: "Given the array `A = [15, 25, 30, 10, 5]` and target `10`. What is the index returned by Linear Search, and how many comparisons are made?", 
+            answerOptions: [
+                { text: "Index 3, 4 comparisons", rationale: "Checks: 15 (No), 25 (No), 30 (No), 10 (Yes). Index 3. Total 4 comparisons.", isCorrect: true },
+                { text: "Index 3, 5 comparisons", rationale: "The search stops immediately upon finding the element.", isCorrect: false },
+                { text: "Index 4, 5 comparisons", rationale: "10 is not at index 4.", isCorrect: false },
+                { text: "Index 0, 1 comparison", rationale: "The element must be checked sequentially from index 0.", isCorrect: false }
+            ], 
+            hint: "The element **10** is at the 4th position when counting from the start.",
+        },
+        // --- Hard (Real-world application) ---
+        { 
+            question: "Which of the following tasks is most likely to use a Linear Search implementation?", 
+            answerOptions: [
+                { text: "Finding a book title in an alphabetically organized library catalog.", rationale: "A sorted catalog would use Binary Search.", isCorrect: false },
+                { text: "Searching for a specific text string within an unindexed, raw log file.", rationale: "Since the log file is unsorted and unindexed, every line must be checked sequentially until a match is found.", isCorrect: true },
+                { text: "Looking up a person's name in a large, ordered database index.", rationale: "An ordered index implies Binary Search or a similar tree-based structure.", isCorrect: false },
+                { text: "Finding the position of a median value in a large dataset.", rationale: "This requires sorting or a specialized selection algorithm.", isCorrect: false }
+            ], 
+            hint: "Look for a scenario where the data has no inherent order and is difficult to prepare.",
+        },
+    ];
+        const PASS_THRESHOLD = 70; // 70% required to move to Level 2
+        let current = 0;
+        let score = 0;
+        // Array to store the index of the selected option for each question (null if unanswered)
+        let userAnswers = new Array(quizData.length).fill(null); 
+
+        const questionEl = document.getElementById("question");
+        const optionsEl = document.getElementById("options");
+        const nextBtn = document.getElementById("next-btn");
+        const previousBtn = document.getElementById("previous-btn"); // New button element
+        const progress = document.querySelector(".progress");
+        const modal = document.getElementById("result-modal");
+        const resultTitle = document.getElementById("result-title");
+        const resultText = document.getElementById("result-text");
+        const modalActions = document.getElementById("modal-actions");
+        const rationaleContainer = document.getElementById("rationale-container");
+        const rationaleContent = document.getElementById("rationale-content");
+
+        function loadQuestion() {
+            const q = quizData[current];
+            questionEl.textContent = `${current + 1}. ${q.question}`;
+            optionsEl.innerHTML = "";
+            rationaleContainer.classList.add("hidden");
+            
+            // Determine if answered
+            const previouslySelected = userAnswers[current];
+
+            // 1. Build Options
+            q.answerOptions.forEach((opt, index) => {
+                const btn = document.createElement("button");
+                btn.textContent = opt.text;
+                btn.setAttribute('data-index', index);
+                btn.addEventListener("click", () => handleOptionClick(btn, index));
+                optionsEl.appendChild(btn);
+            });
+
+            // 2. Restore State and Buttons
+            const allButtons = optionsEl.querySelectorAll('button');
+            if (previouslySelected !== null) {
+                // Restore Rationale
+                const selectedOption = q.answerOptions[previouslySelected];
+                rationaleContent.textContent = selectedOption.rationale;
+                rationaleContainer.classList.remove("hidden");
+                
+                // Restore Highlighting and disable buttons
+                allButtons.forEach((btn, i) => {
+                    const option = q.answerOptions[i];
+                    
+                    if (option.isCorrect) {
+                        btn.classList.add('correct');
+                    } else if (i === previouslySelected) {
+                        btn.classList.add('incorrect');
+                    }
+                    btn.style.pointerEvents = 'none'; // Keep disabled if already answered
+                });
+                nextBtn.disabled = false; // Always allow navigation if answered
+            } else {
+                // Unanswered state
+                nextBtn.disabled = true;
+                // Ensure all buttons are clickable
+                allButtons.forEach(btn => btn.style.pointerEvents = 'auto');
+            }
+
+            // 3. Update navigation button states
+            previousBtn.disabled = current === 0;
+            if (current === quizData.length - 1) {
+                nextBtn.textContent = "Show Results";
+            } else {
+                nextBtn.textContent = "Next Question";
+            }
+
+            // 4. Update progress bar
+            progress.style.width = `${((current + (previouslySelected !== null ? 1 : 0)) / quizData.length) * 100}%`;
+        }
+
+        function handleOptionClick(clickedBtn, index) {
+            // Only allow selection if the question hasn't been answered yet
+            if (userAnswers[current] !== null) return;
+
+            // 1. Save the answer
+            userAnswers[current] = index;
+
+            const q = quizData[current];
+            const allButtons = optionsEl.querySelectorAll('button');
+            const selectedOption = q.answerOptions[index];
+
+            // 2. Show Rationale
+            rationaleContent.textContent = selectedOption.rationale;
+            rationaleContainer.classList.remove("hidden");
+
+            // 3. Mark feedback (correct/incorrect) and disable further clicks
+            allButtons.forEach((btn, i) => {
+                const option = q.answerOptions[i];
+                
+                if (option.isCorrect) {
+                    btn.classList.add('correct');
+                } else if (i === index) {
+                    btn.classList.add('incorrect');
+                }
+                btn.style.pointerEvents = 'none'; // Disable further clicks globally
+            });
+
+            // 4. Enable next button
+            nextBtn.disabled = false;
+
+            // 5. Update progress bar visually to show this question is complete
+            progress.style.width = `${((current + 1) / quizData.length) * 100}%`;
+        }
+        
+        // --- Navigation Handlers ---
+        function nextQuestion() {
+            if (current < quizData.length - 1) {
+                current++;
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function previousQuestion() {
+            if (current > 0) {
+                current--;
+                loadQuestion();
+            }
+        }
+        // --- End Navigation Handlers ---
+        
+        nextBtn.addEventListener("click", nextQuestion);
+        previousBtn.addEventListener("click", previousQuestion);
+
+        function calculateScore() {
+            let finalScore = 0;
+            userAnswers.forEach((selectedIndex, qIndex) => {
+                if (selectedIndex !== null) {
+                    const q = quizData[qIndex];
+                    if (q.answerOptions[selectedIndex].isCorrect) {
+                        finalScore++;
+                    }
+                }
+            });
+            return finalScore;
+        }
+
+        function showResult() {
+            score = calculateScore(); // Calculate score based on saved answers
+            modal.classList.remove("hidden");
+            modalActions.innerHTML = ""; // Clear existing buttons
+            
+            const percentage = (score / quizData.length) * 100;
+            const message = `You answered ${score} out of ${quizData.length} questions correctly.`;
+
+            if (percentage >= PASS_THRESHOLD) {
+                resultTitle.textContent = "🎉 Quiz Complete!";
+                resultText.textContent = `${message} You've successfully demonstrated your understanding!`;
+                
+                // Add Move to Step 4 Button
+                const level2Btn = document.createElement('button');
+                level2Btn.id = 'level-2-btn';
+                level2Btn.className = 'modal-btn';
+                level2Btn.textContent = 'Move to Step 4';
+                level2Btn.addEventListener('click', () => {
+                    window.location.href = 'linearSearchCode.html';
+                     console.log("Navigating to Level 2 (Placeholder action).");
+                     modal.classList.add("hidden"); 
+                });
+                modalActions.appendChild(level2Btn);
+
+            } else {
+                resultTitle.textContent = "✍️ Keep Practicing!";
+                resultText.textContent = `${message} Review the material and try again.`;
+            }
+
+            // Add Close button
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'modal-btn';
+            closeBtn.textContent = '✕ Close';
+            closeBtn.style.background = 'linear-gradient(135deg, var(--primary-green), var(--primary-cyan))';
+            closeBtn.style.boxShadow = '0 0 15px var(--shadow-glow-green)';
+            closeBtn.addEventListener('click', () => {
+                modal.classList.add("hidden");
+            });
+            modalActions.appendChild(closeBtn);
+
+            // Always add Retry button
+            const retryBtn = document.createElement('button');
+            retryBtn.id = 'retry-btn';
+            retryBtn.className = 'modal-btn';
+            retryBtn.textContent = 'Retry Quiz';
+            retryBtn.addEventListener("click", () => {
+                modal.classList.add("hidden");
+                current = 0;
+                score = 0;
+                userAnswers.fill(null); // Reset all answers
+                loadQuestion();
+            });
+            
+            // Apply specific retry button style
+            retryBtn.style.background = "var(--accent-orange)";
+            retryBtn.style.boxShadow = "0 0 15px var(--shadow-glow-orange)";
+            modalActions.appendChild(retryBtn);
+        }
+
+        // Initial load
+        window.addEventListener("load", loadQuestion);
+
+        // ===== Theme Toggle =====
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themes = ['dark', 'light', 'blue'];
+        const themeIcons = {
+            dark: '<path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>',
+            light: '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>',
+            blue: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke="currentColor" fill="none" stroke-width="2"></rect><line x1="3" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="2"></line><line x1="9" y1="21" x2="9" y2="9" stroke="currentColor" stroke-width="2"></line>'
+        };
+
+        let currentTheme = localStorage.getItem('dsa-theme') || 'dark';
+
+        function applyTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            if (themeIcon) themeIcon.innerHTML = themeIcons[theme];
+            localStorage.setItem('dsa-theme', theme);
+        }
+
+        applyTheme(currentTheme);
+
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                let nextIndex = (themes.indexOf(currentTheme) + 1) % themes.length;
+                currentTheme = themes[nextIndex];
+                applyTheme(currentTheme);
+            });
+        }
+
+        // Apply initial theme to body
+        document.body.setAttribute('data-theme', currentTheme);
+
+        // Reveal journey steps with a staggered animation
+        const journeySteps = document.querySelectorAll('.journey .step');
+        const journeyDefaults = [
+            'linearSearch1.html',
+            'linearSearchVis.html',
+            'linearSearchQuiz.html',
+            'linearSearchCode.html',
+            'linearSearchMastery.html'
+        ];
+        journeySteps.forEach((s, i) => setTimeout(() => s.classList.add('animate'), i * 150));
+
+        // Attach click + keyboard handlers to navigate when a step is activated
+        journeySteps.forEach((s, i) => {
+            s.addEventListener('click', () => {
+                const href = s.dataset.href || journeyDefaults[i];
+                if (href) window.location.href = href;
+            });
+            s.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    const href = s.dataset.href || journeyDefaults[i];
+                    if (href) window.location.href = href;
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

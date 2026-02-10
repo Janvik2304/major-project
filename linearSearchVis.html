@@ -1,0 +1,998 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Visualizer - Interactive Learning Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Default Theme: Dark */
+        :root {
+            --primary-green: #10b981;
+            --primary-cyan: #06b6d4;
+            --primary-purple: #8b5cf6;
+            --dark-bg: #0a0a0a;
+            --card-bg: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border-color: #2a2a2a;
+            --nav-bg: rgba(10, 10, 10, 0.8);
+            --editor-bg: #0d0d0d;
+        }
+
+        /* Light Theme */
+        [data-theme="light"] {
+            --dark-bg: rgb(226 230 228);
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+            --nav-bg: rgba(248, 250, 252, 0.8);
+            --editor-bg: #f1f5f9;
+        }
+
+        /* Professional Blue Theme */
+        [data-theme="blue"] {
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --nav-bg: rgba(15, 23, 42, 0.8);
+            --editor-bg: #0b1120;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: var(--nav-bg); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-container {
+            max-width: 1400px; margin: 0 auto; padding: 1.2rem 2rem;
+            display: flex; justify-content: space-between; align-items: center; position: relative;
+        }
+
+        .logo { display: flex; align-items: center; gap: 0.5rem; font-size: 1.3rem; font-weight: 700; z-index: 2; cursor: pointer; margin-right: auto; }
+        .logo-link { display: inline-flex; align-items: center; gap: 0.5rem; color: inherit; text-decoration: none; }
+        .logo-link:focus { outline: 3px solid rgba(16,185,129,0.12); outline-offset: 6px; border-radius: 8px; }
+        .logo span { cursor: pointer; }
+        .logo-icon { width: 35px; height: 35px; background: linear-gradient(135deg, var(--primary-green), var(--primary-cyan)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: #fff; }
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; z-index: 2; }
+        .nav-links a { color: var(--text-primary); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color 0.3s; position: relative; }
+        .nav-links a:hover { color: var(--primary-green); }
+
+         .theme-toggle {
+            background: var(--border-color); border: 1px solid var(--border-color); color: var(--text-primary);
+            cursor: pointer; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; z-index: 2; transition: all 0.3s ease;
+        }
+        .theme-toggle:hover { border-color: var(--primary-green); background: rgba(16, 185, 129, 0.1); }
+        .theme-toggle svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+     .container {
+            max-width: 1200px;
+            margin: 100px auto 40px auto;
+            padding: 0 30px;
+            padding-top: 20px;
+        }
+
+    /* Pseudo Code Container */
+    .pseudo-code-container {
+      background: linear-gradient(135deg, #6b8dd8 0%, #5a73d4 100%);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 10px 40px var(--shadow-dark), 0 0 15px var(--shadow-glow-blue);
+      border: 1px solid rgba(0, 255, 255, 0.2);
+      max-height: 700px;
+      overflow-y: auto;
+      position: sticky;
+      top: 90px;
+      scrollbar-width: none; /* Firefox */
+      -ms-overflow-style: none; /* IE and Edge */
+    }
+
+    .pseudo-code-container h5 {
+      color: var(--accent-orange);
+      font-weight: 700;
+      margin-bottom: 30px;
+      text-align: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+
+    .pseudo-step {
+          background: linear-gradient(135deg, #1e2a3f, #2a3f5f);
+    padding: 12px 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+    color: white;
+    border-left: 3px solid transparent;
+    transition: all 0.3s ease;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    }
+
+    .pseudo-step.active {
+      background: rgb(3 1 16 / 20%);
+      color: #000;
+      border-left-color: var(--accent-blue);
+      transform: translateX(10px);
+      box-shadow: 0 4px 15px var(--shadow-glow-orange);
+      font-weight: 600;
+    }
+
+    .pseudo-step strong {
+      color: var(--accent-blue);
+    }
+
+    .pseudo-step.active strong {
+      color: #000;
+    }
+
+    /* Visualization Area */
+    .visualization-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 10px 40px var(--shadow-dark), 0 0 15px var(--shadow-glow-blue);
+      border: 1px solid rgba(0, 255, 255, 0.2);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #5a73d4 0%, #4a5fb8 100%);
+      padding: 20px;
+      border-bottom: 2px solid var(--accent-blue);
+    }
+
+    .card-header h5 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-white);
+      margin: 0;
+    }
+
+    .card-body {
+      background: linear-gradient(135deg, #1e2a3f, #2a3f5f);
+      padding: 30px;
+      min-height: 400px;
+    }
+
+    .array-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 150px;
+      margin: 20px 0;
+    }
+
+    .array-element {
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #6b8dd8 0%, #5a73d4 100%);
+      color: var(--text-white);
+      border: 2px solid var(--accent-blue);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 18px;
+      transition: all 0.3s ease;
+    }
+
+    .array-element.highlight {
+      background: linear-gradient(135deg, var(--accent-orange), #ff6b00);
+      transform: scale(1.2);
+      box-shadow: 0 0 20px var(--shadow-glow-orange);
+      color: #000;
+    }
+
+    .array-element.element_found {
+      background: #ff6b00;
+      color: #000;
+      transform: scale(1.3);
+      box-shadow: 0 0 25px rgba(74, 222, 128, 0.6);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1.3); }
+      50% { transform: scale(1.35); }
+    }
+
+    .array-element.hidden {
+      opacity: 0.2;
+    }
+
+    #info, #message {
+      color: var(--text-light);
+      text-align: center;
+      margin-top: 20px;
+      font-size: 16px;
+    }
+
+    .alert {
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+      font-weight: 600;
+    }
+
+    .alert-success {
+      background: rgba(169, 113, 66, 0.2);
+      border: 2px solid #ff6b00;
+      color: #ff6b00;
+    }
+
+    .alert-danger {
+      background: rgba(239, 68, 68, 0.2);
+      border: 2px solid #ef4444;
+      color: #ef4444;
+    }
+
+    .card-footer {
+      background:linear-gradient(135deg, #6b8dd8 0%, #5a73d4 100%);
+      padding: 20px;
+      border-top: 2px solid var(--accent-blue);
+    }
+
+    .form-control {
+      background: rgb(3 1 16 / 20%);
+      border: 2px solid var(--accent-blue);
+      color: var(--text-white);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .form-control:focus {
+      background: var(--bg-dark);
+      border-color: var(--accent-orange);
+      color: var(--text-white);
+      box-shadow: 0 0 10px var(--shadow-glow-orange);
+
+     
+    }
+
+    .form-control::placeholder {
+      color: var(--text-subtle);
+
+    
+    }
+
+    .input {
+      padding-left: 80px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), #00d4d4);
+      border: none;
+      color: #000;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--shadow-glow-blue);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, var(--accent-orange), #ff6b00);
+      border: none;
+      color: #000;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 8px;
+    }
+
+    .form-range {
+      accent-color: var(--accent-orange);
+    }
+
+    /* Code Section */
+    .code-section {
+      background: var(--card-bg);
+      margin: 30px 0;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px var(--shadow-dark), 0 0 15px var(--shadow-glow-blue);
+      border: 1px solid rgba(0, 255, 255, 0.2);
+    }
+
+    .code-section h3 {
+      color: var(--accent-orange);
+      margin-bottom: 20px;
+      font-size: 28px;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .menu-btns {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .menu-btns button {
+      background: rgba(0, 255, 255, 0.1);
+      border: 2px solid var(--accent-blue);
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .menu-btns button:hover,
+    .menu-btns button.active {
+      background: var(--accent-blue);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px var(--shadow-glow-blue);
+    }
+
+    .code-container {
+      display: none;
+    }
+
+    .code-container.active {
+      display: block;
+    }
+
+    .code-container pre {
+    background: rgb(3 1 16 / 20%);
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 4px solid var(--accent-orange);
+    overflow-x: auto;
+    font-size: 14px;
+    line-height: 1.7;
+    border: 1px solid rgba(0, 255, 255, 0.2);
+}
+
+    .run-code-btn {
+      background: linear-gradient(90deg, #10b981, #059669);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: all 0.3s ease;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .run-code-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+    }
+
+    .output-container
+
+ {
+    background: rgb(3 1 16 / 20%);
+    color: #ff6b00;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 15px;
+    min-height: 100px;
+    font-family: 'Courier New', monospace;
+    border: 2px solid rgba(0, 255, 255, 0.2);
+}
+
+    .output-container h6 {
+      color: var(--accent-orange);
+      margin-bottom: 10px;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .hljs-comment {
+      color: #6b7280;
+      font-style: italic;
+    }
+
+    .hljs-keyword {
+      color: #c084fc;
+    }
+
+    .hljs-string {
+      color: #34d399;
+    }
+
+    .hljs-number {
+      color: #fbbf24;
+    }
+
+    .hljs-function {
+      color: #60a5fa;
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 0 20px;
+      }
+
+      .navbar-title {
+        font-size: 18px;
+      }
+
+      .container {
+        padding: 0 15px;
+      }
+
+      .array-element {
+        width: 50px;
+        height: 50px;
+        font-size: 16px;
+      }
+    }
+
+    /* Learning Journey */
+        .journey { text-align: center; margin-bottom: 5rem; }
+        .journey h3 { font-size: 2rem; margin-bottom: 1rem; }
+        .journey-subtitle { color: var(--text-secondary); margin-bottom: 3rem; }
+        .journey-steps { display: flex; justify-content: center; align-items: center; gap: 1rem; max-width: 1000px; margin: 0 auto; }
+        .step { text-align: center; opacity: 0; transform: translateY(20px); }
+        .journey .step { cursor: pointer; }
+        .journey .step:hover .step-icon { transform: translateY(-6px) scale(1.04); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+        .journey .step:focus { outline: 3px solid rgba(16,185,129,0.12); outline-offset: 6px; border-radius: 12px; }
+        .step.animate { opacity: 1; transform: translateY(0); transition: all 0.6s ease; }
+        .step-icon { width: 80px; height: 80px; border-radius: 50%; background: var(--card-bg); border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.8rem; transition: all 0.3s; }
+        .step:nth-child(1) .step-icon { border-color: var(--primary-green); background: rgba(16, 185, 129, 0.1); }
+        .step:nth-child(3) .step-icon { border-color: var(--primary-cyan); background: rgba(6, 182, 212, 0.1); }
+        .step:nth-child(5) .step-icon { border-color: var(--primary-purple); background: rgba(139, 92, 246, 0.1); }
+        .step:nth-child(7) .step-icon { border-color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+        .step:nth-child(9) .step-icon { border-color: #ec4899; background: rgba(236, 72, 153, 0.1); }
+        .step-connector { width: 60px; height: 2px; background: linear-gradient(90deg, var(--border-color), transparent); }
+
+
+          .level-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 100px;
+  padding: 20px;
+}
+
+.level-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+}
+
+button {
+  background: var(--shadow-glow-blue);
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.slider {
+  width: 100px;
+  height: 5px;
+  background: #ccc;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  height: 100%;
+  width: 0;
+  background: #FF8C00;
+  transition: width 1s ease;
+}
+
+.active::before {
+  width: 100%;
+}
+
+/* Modal */
+.level-modal {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  justify-content: center;
+  align-items: center;
+}
+
+.level-modal-content {
+  background: var(--card-bg);
+    border: 2px solid #00aaff;
+  padding: 20px 30px;
+  border-radius: 15px;
+  text-align: center;
+  width: 300px;
+}
+
+.level-modal-buttons {
+  display: flex;
+  justify-content: center;
+  margin-top: 15px;
+  gap: 10px;
+}
+
+.level-modal-buttons button {
+  background: #FF8C00;
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+  </style>
+    
+    
+</head>
+
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="gradient-blob"></div>
+            <div class="logo">
+                <div class="logo-icon">&lt;/&gt;</div>
+                <span>CODEANIME</span>
+            </div>
+            
+            <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+                <svg viewBox="0 0 24 24" id="themeIcon">
+                    <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+
+<!-- Main Content -->
+<div class="container">
+  <div style="display: grid; grid-template-columns: 300px 1fr; gap: 30px; align-items: start;">
+    
+    <!-- Pseudo Code Section -->
+    <div class="pseudo-code-container">
+      <h5>📋 PSEUDO CODE</h5>
+      <div class="pseudo-step" data-step="1">
+        <strong>Step 1:</strong> Iterate from index i = 0 to n-1
+      </div>
+      <div class="pseudo-step" data-step="2">
+        <strong>Step 2:</strong> If arr[i] == target
+      </div>
+      <div class="pseudo-step" data-step="3">
+        <strong>Step 3:</strong> Return i (Found!)
+      </div>
+      <div class="pseudo-step" data-step="4">
+        <strong>Step 4:</strong> If loop finishes without finding
+      </div>
+      <div class="pseudo-step" data-step="5">
+        <strong>Step 5:</strong> Return -1 (Not found)
+      </div>
+    </div>
+
+    <!-- Visualization Area -->
+    <div>
+      <div class="visualization-card">
+        <div class="card-header">
+          <h5>Linear Search Visualizer</h5>
+        </div>
+        <div class="card-body">
+          <div class="array-container" id="arrayContainer">
+            <!-- Array elements will be dynamically added here -->
+          </div>
+          <div id="info"></div>
+          <div id="message"></div>
+        </div>
+        <div class="card-footer">
+          <form id="inputForm">
+            <div style="display: grid; grid-template-columns: 100px 1fr auto auto auto; gap: 10px; align-items: end;">
+              <div>
+                <label style="color: var(--text-light); font-size: 12px; margin-bottom: 5px; display: block;">Speed</label>
+                <input type="range" class="form-range" value="15" min="1" max="30" id="algo_speed">
+              </div>
+              <div class="input">
+                <input type="text" id="arrayInput" class="form-control" placeholder="Array (comma separated)" value="10,4,8,1,9,3,7,2">
+              </div>
+              <button class="btn-warning" type="button" id="random_array_generate">Random</button>
+              <input type="number" id="targetInput" class="form-control" placeholder="Target" style="width: 100px;">
+              <button type="submit" class="btn-primary">Start Search</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Code Implementation Section -->
+  <div class="code-section">
+    <h3>💻 IMPLEMENTATIONS</h3>
+    <div class="menu-btns">
+      <button id="cppBtn" class="active" onclick="changeCode('cpp')">
+        <img src="https://sortvisualizer.com/static/images/cpp_icon.png" width="32" height="32" alt="C++">
+      </button>
+      <button id="pythonBtn" onclick="changeCode('python')">
+        <img src="https://sortvisualizer.com/static/images/python_icon.png" width="32" height="32" alt="Python">
+      </button>
+    </div>
+
+    <!-- C++ Code -->
+    <div class="code-container active" id="cpp-content">
+      <pre><code class="cpp"><span class="hljs-comment">// Linear Search Implementation in C++</span>
+<span class="hljs-keyword">#include</span> &lt;iostream&gt;
+<span class="hljs-keyword">using namespace</span> std;
+
+<span class="hljs-comment">// Function to perform linear search</span>
+<span class="hljs-keyword">int</span> <span class="hljs-function">linearSearch</span>(<span class="hljs-keyword">int</span> array[], <span class="hljs-keyword">int</span> n, <span class="hljs-keyword">int</span> x) {
+    <span class="hljs-comment">// Iterate through all elements of the array</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+        <span class="hljs-comment">// If the target element is found, return its index</span>
+        <span class="hljs-keyword">if</span> (array[i] == x)
+            <span class="hljs-keyword">return</span> i;
+    }
+    <span class="hljs-comment">// If the element is not found, return -1</span>
+    <span class="hljs-keyword">return</span> -<span class="hljs-number">1</span>;
+}
+
+<span class="hljs-keyword">int</span> <span class="hljs-function">main</span>() {
+    <span class="hljs-keyword">int</span> array[] = {<span class="hljs-number">10</span>, <span class="hljs-number">4</span>, <span class="hljs-number">8</span>, <span class="hljs-number">1</span>, <span class="hljs-number">9</span>, <span class="hljs-number">3</span>, <span class="hljs-number">7</span>, <span class="hljs-number">2</span>};
+    <span class="hljs-keyword">int</span> x = <span class="hljs-number">7</span>;
+    <span class="hljs-keyword">int</span> n = <span class="hljs-keyword">sizeof</span>(array) / <span class="hljs-keyword">sizeof</span>(array[<span class="hljs-number">0</span>]);
+
+    <span class="hljs-keyword">int</span> result = linearSearch(array, n, x);
+    
+    (result == -<span class="hljs-number">1</span>) ? cout &lt;&lt; <span class="hljs-string">"Element not found"</span> 
+                    : cout &lt;&lt; <span class="hljs-string">"Element found at index: "</span> &lt;&lt; result;
+    
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre>
+      <button class="run-code-btn" onclick="runCode('cpp')">▶ Run Code</button>
+    </div>
+
+    <!-- Python Code -->
+    <div class="code-container" id="python-content">
+      <pre><code class="python"><span class="hljs-comment"># Linear Search Implementation in Python</span>
+
+<span class="hljs-keyword">def</span> <span class="hljs-function">linearSearch</span>(array, x):
+    <span class="hljs-comment"># Iterate through all elements of the array</span>
+    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(array)):
+        <span class="hljs-comment"># If the target element is found, return its index</span>
+        <span class="hljs-keyword">if</span> array[i] == x:
+            <span class="hljs-keyword">return</span> i
+    <span class="hljs-comment"># If the element is not found, return -1</span>
+    <span class="hljs-keyword">return</span> -<span class="hljs-number">1</span>
+
+<span class="hljs-comment"># Test the function</span>
+array = [<span class="hljs-number">10</span>, <span class="hljs-number">4</span>, <span class="hljs-number">8</span>, <span class="hljs-number">1</span>, <span class="hljs-number">9</span>, <span class="hljs-number">3</span>, <span class="hljs-number">7</span>, <span class="hljs-number">2</span>]
+x = <span class="hljs-number">7</span>
+result = linearSearch(array, x)
+
+<span class="hljs-keyword">if</span> result != -<span class="hljs-number">1</span>:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f"Element found at index {result}"</span>)
+<span class="hljs-keyword">else</span>:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">"Element not found"</span>)</code></pre>
+      <button class="run-code-btn" onclick="runCode('python')">▶ Run Code</button>
+    </div>
+
+    <!-- Output Container -->
+    <div class="output-container" id="outputContainer">
+      <h6>📤 Output:</h6>
+      <div id="codeOutput">Click "Run Code" to see the output...</div>
+    </div>
+  </div>
+</div>
+<!-- Method Modal -->
+    
+    <div class="journey">
+            <h3>Your Learning <span class="highlight">Journey</span></h3>
+            <div class="journey-steps">
+                <div class="step" role="button" tabindex="0" data-href="linearSearch1.html"><div class="step-icon">📖</div><h4>Step 1</h4><p>Learn Basics</p></div><div class="step-connector"></div>
+                <div class="step" role="button" tabindex="0" data-href="linearSearchVis.html"><div class="step-icon">▶️</div><h4>Step 2</h4><p>Visualize Algorithm</p></div><div class="step-connector"></div>
+                <div class="step" role="button" tabindex="0" data-href="linearSearchQuiz.html"><div class="step-icon">🎓</div><h4>Step 3</h4><p>Take Quiz</p></div><div class="step-connector"></div>
+                <div class="step" role="button" tabindex="0" data-href="linearSearchCode.html"><div class="step-icon">&lt;/&gt;</div><h4>Step 4</h4><p>Write Code</p></div><div class="step-connector"></div>
+                <div class="step" role="button" tabindex="0" data-href="linearSearchMastery.html"><div class="step-icon">🏆</div><h4>Step 5</h4><p>Master Topic</p></div>
+            </div>
+        </div>
+
+
+      
+
+
+
+<script>
+const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themes = ['dark', 'light', 'blue'];
+    const themeIcons = {
+        dark: '<path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>',
+        light: '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>',
+        blue: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line>'
+    };
+
+    let currentTheme = localStorage.getItem('dsa-theme') || 'dark';
+
+    function applyTheme(theme) {
+        document.body.setAttribute('data-theme', theme);
+        themeIcon.innerHTML = themeIcons[theme];
+        localStorage.setItem('dsa-theme', theme);
+    }
+
+    applyTheme(currentTheme);
+
+    themeToggle.addEventListener('click', () => {
+        let nextIndex = (themes.indexOf(currentTheme) + 1) % themes.length;
+        currentTheme = themes[nextIndex];
+        applyTheme(currentTheme);
+    });
+
+// Change code language
+function changeCode(lang) {
+  document.querySelectorAll('.code-container').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.menu-btns button').forEach(b => b.classList.remove('active'));
+  
+  if (lang === 'cpp') {
+    document.getElementById('cpp-content').classList.add('active');
+    document.getElementById('cppBtn').classList.add('active');
+  } else {
+    document.getElementById('python-content').classList.add('active');
+    document.getElementById('pythonBtn').classList.add('active');
+  }
+}
+// Run code simulation
+function runCode(lang) {
+  const output = document.getElementById('codeOutput');
+  output.innerHTML = '<div style="color: #fbbf24;">Running code...</div>';
+  
+  setTimeout(() => {
+    // Simulate linear search output for the given test case (array = [10,4,8,1,9,3,7,2], x = 7)
+    // 7 is at index 6
+    if (lang === 'cpp') {
+      output.innerHTML = `<span style="color: #10b981;">Element found at index: 6</span>`;
+    } else {
+      output.innerHTML = `<span style="color: #10b981;">Element found at index 6</span>`;
+    }
+  }, 800);
+}
+
+// Highlight pseudo code step
+function highlightStep(step) {
+  document.querySelectorAll('.pseudo-step').forEach(s => s.classList.remove('active'));
+  const stepElement = document.querySelector(`.pseudo-step[data-step="${step}"]`);
+  if (stepElement) {
+    stepElement.classList.add('active');
+    stepElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+// Linear Search Visualization
+async function linearSearchVisualization(arr, target, speed) {
+  document.getElementById('info').innerHTML = ''; // Clear previous info
+  document.getElementById('message').innerHTML = ''; // Clear previous messages
+
+  // Ensure all elements are visible at the start of a new search
+  document.querySelectorAll('.array-element').forEach(el => {
+    el.classList.remove('highlight', 'element_found', 'hidden');
+  });
+
+  for (let i = 0; i < arr.length; i++) {
+    highlightStep(1); // Iterate
+    document.getElementById('info').innerHTML = `<span style="color: var(--accent-orange);">Checking index: ${i} (Value: ${arr[i]})</span>`;
+    highlightElement(i, 'highlight');
+    await sleep(speed);
+
+    highlightStep(2); // If arr[i] == target
+    await sleep(speed);
+
+    if (arr[i] === target) {
+      highlightStep(3); // Return i (Found!)
+      highlightElement(i, 'element_found');
+      document.getElementById('message').innerHTML = `<div class="alert alert-success"><i class="fas fa-check-circle"></i> Found at index ${i}!</div>`;
+      return i;
+    }
+    clearHighlight(i); // Clear highlight if not found at this step
+  }
+  
+  highlightStep(4); // If loop finishes
+  await sleep(speed);
+  highlightStep(5); // Return -1 (Not found)
+  document.getElementById('message').innerHTML = `<div class="alert alert-danger"><i class="fas fa-times-circle"></i> Element not found!</div>`;
+  return -1;
+}
+
+
+function highlightElement(index, className) {
+  const element = document.querySelectorAll('.array-element')[index];
+  if (element) {
+    // Keep only the element being processed highlighted
+    document.querySelectorAll('.array-element').forEach((el, idx) => {
+        if (idx !== index) {
+            el.classList.remove('highlight', 'element_found');
+            // ensure hidden state is reset before search starts for all
+            if (!el.classList.contains('initial-render')) { // To avoid hiding elements initially if not meant to be
+                 el.classList.remove('hidden');
+            }
+        }
+    });
+    element.classList.add(className);
+  }
+}
+
+function clearHighlight(index) {
+  const element = document.querySelectorAll('.array-element')[index];
+  if (element) element.classList.remove('highlight');
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, (31 - ms) * 50));
+}
+
+function createArrayElements(arr) {
+  const container = document.getElementById('arrayContainer');
+  container.innerHTML = '';
+  if (arr && arr.length > 0) {
+      arr.forEach((val) => {
+        const div = document.createElement('div');
+        div.className = 'array-element';
+        div.textContent = val;
+        container.appendChild(div);
+      });
+  } else {
+      container.innerHTML = `<div style="text-align: center; color: var(--text-subtle); margin-top: 50px;">Enter an array and target, then click 'Start Search' to visualize.</div>`;
+  }
+}
+
+// Form submission
+document.getElementById('inputForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  
+  const arrayInputStr = document.getElementById('arrayInput').value;
+  const arrayInput = arrayInputStr.split(',').map(Number);
+  const target = parseInt(document.getElementById('targetInput').value);
+  const speed = parseInt(document.getElementById('algo_speed').value);
+  
+  // Reset visualization
+  createArrayElements(arrayInput); // Populate array elements based on input
+  document.getElementById('message').innerHTML = '';
+  document.getElementById('info').innerHTML = '';
+  document.querySelectorAll('.pseudo-step').forEach(s => s.classList.remove('active'));
+  
+  // Start visualization
+  await linearSearchVisualization(arrayInput, target, speed);
+});
+
+ // Reveal journey steps with a staggered animation (makes the hidden .step elements visible)
+    const journeySteps = document.querySelectorAll('.journey .step');
+    const journeyDefaults = [
+        'linearSearch1.html',
+        'linearSearchVis.html',
+        'linearSearchQuiz.html',
+        'linearSearchCode.html',
+        'linearSearchMastery.html'
+    ];
+    journeySteps.forEach((s, i) => setTimeout(() => s.classList.add('animate'), i * 150));
+
+    // Attach click + keyboard handlers to navigate when a step is activated
+    journeySteps.forEach((s, i) => {
+        s.addEventListener('click', () => {
+            const href = s.dataset.href || journeyDefaults[i];
+            if (href) window.location.href = href;
+        });
+        s.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                const href = s.dataset.href || journeyDefaults[i];
+                if (href) window.location.href = href;
+            }
+        });
+    });
+
+
+// Random array generator
+document.getElementById('random_array_generate').addEventListener('click', function() {
+  const size = 8;
+  const randomArray = Array.from({length: size}, () => Math.floor(Math.random() * 50)); // No sorting needed for Linear Search
+  document.getElementById('arrayInput').value = randomArray.join(',');
+  // Also update the visualization area with the random array immediately
+  createArrayElements(randomArray);
+  document.getElementById('message').innerHTML = '';
+  document.getElementById('info').innerHTML = '';
+  document.querySelectorAll('.pseudo-step').forEach(s => s.classList.remove('active'));
+});
+
+// Close sidebar with Escape key
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') {
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar.classList.contains('active')) {
+      toggleSidebar();
+    }
+  }
+});
+
+// Initialize active menu item for Linear Search on load and clear visualization
+document.addEventListener('DOMContentLoaded', () => {
+  const linearSearchMenuItem = document.querySelector('.menu-item[onclick="selectAlgorithm(\'linear-search\')"]');
+  if (linearSearchMenuItem) {
+    linearSearchMenuItem.classList.add('active');
+  }
+
+  const l1 = document.getElementById("l1");
+const l2 = document.getElementById("l2");
+const l3 = document.getElementById("l3");
+
+const slider1 = document.getElementById("slider1");
+const slider2 = document.getElementById("slider2");
+
+const modal = document.getElementById("quizModal");
+const startQuiz = document.getElementById("startQuiz");
+const cancelBtn = document.getElementById("cancelBtn");
+
+// Level 2 is now unlocked by default
+let level2Unlocked = true; 
+let level3Unlocked = false;
+
+// Level 1: Always works
+l1.addEventListener("click", () => {
+  slider1.classList.add("active");
+});
+
+// Level 2: Now unlocked, so it just activates the slider without a modal
+l2.addEventListener("click", () => {
+  slider1.classList.add("active");
+  // Optional: you can add logic here to show Level 2 content
+});
+
+// Level 3: This is the only one that triggers the modal now
+l3.addEventListener("click", () => {
+  if (!level3Unlocked) {
+    // Show modal because Level 3 is still locked
+    modal.style.display = "flex";
+  } else {
+    // If Level 3 were already unlocked, just activate the slider
+    slider1.classList.add("active");
+    slider2.classList.add("active");
+  }
+});
+
+// ✅ Start Quiz → goes to the quiz page to unlock Level 3
+startQuiz.addEventListener("click", () => {
+  window.location.href = "linearSearch_L2Quiz.html";
+});
+
+// Cancel modal
+cancelBtn.addEventListener("click", () => {
+  modal.style.display = "none";
+});
+  // Clear the array container initially
+  createArrayElements([]); // Call with an empty array to show the prompt
+  document.getElementById('arrayInput').value = '10,4,8,1,9,3,7,2'; // Default value in input field
+  document.getElementById('targetInput').value = 7; // Default target
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Visualizer - Interactive Learning Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Default Theme: Dark */
+        :root {
+            --primary-green: #10b981;
+            --primary-cyan: #06b6d4;
+            --primary-purple: #8b5cf6;
+            --dark-bg: #0a0a0a;
+            --card-bg: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border-color: #2a2a2a;
+            --nav-bg: rgba(10, 10, 10, 0.8);
+            --editor-bg: #0d0d0d;
+        }
+
+        /* Light Theme */
+        [data-theme="light"] {
+            --dark-bg: rgb(226 230 228);
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+            --nav-bg: rgba(248, 250, 252, 0.8);
+            --editor-bg: #f1f5f9;
+        }
+
+        /* Professional Blue Theme */
+        [data-theme="blue"] {
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --nav-bg: rgba(15, 23, 42, 0.8);
+            --editor-bg: #0b1120;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: var(--nav-bg); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-container {
+            max-width: 1400px; margin: 0 auto; padding: 1.2rem 2rem;
+            display: flex; justify-content: space-between; align-items: center; position: relative;
+        }
+
+        .logo { display: flex; align-items: center; gap: 0.5rem; font-size: 1.3rem; font-weight: 700; z-index: 2; cursor: pointer; }
+        .logo-link { display: inline-flex; align-items: center; gap: 0.5rem; color: inherit; text-decoration: none; }
+        .logo-link:focus { outline: 3px solid rgba(16,185,129,0.12); outline-offset: 6px; border-radius: 8px; }
+        .logo span { cursor: pointer; }
+        .logo-icon { width: 35px; height: 35px; background: linear-gradient(135deg, var(--primary-green), var(--primary-cyan)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: #fff; }
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; z-index: 2; }
+        .nav-links a { color: var(--text-primary); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color 0.3s; position: relative; }
+        .nav-links a:hover { color: var(--primary-green); }
+
+        .theme-toggle {
+            background: var(--border-color); border: 1px solid var(--border-color); color: var(--text-primary);
+            cursor: pointer; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; z-index: 2; transition: all 0.3s ease;
+        }
+        .theme-toggle:hover { border-color: var(--primary-green); background: rgba(16, 185, 129, 0.1); }
+        .theme-toggle svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+        /* Blobs */
+        .gradient-blob { position: absolute; top: 0; left: 0; width: 600px; height: 400px; background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.4) 0%, rgba(6, 182, 212, 0.3) 30%, transparent 100%); border-radius: 50%; transform: translate(-50%, -50%); opacity: 0; transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; filter: blur(60px); z-index: 0; }
+        .nav-container:hover .gradient-blob { opacity: 1; }
+
+        .hero-bg-blob { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100vw; height: 600px; background: radial-gradient(circle at center, rgba(16, 185, 129, 0.25) 0%, rgba(6, 182, 212, 0.15) 35%, transparent 70%); filter: blur(80px); z-index: -1; pointer-events: none; animation: blobFromAbove 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes blobFromAbove { 0% { transform: translate(-50%, -400px); opacity: 0; } 100% { transform: translate(-50%, -50px); opacity: 1; } }
+
+        /* Hero */
+        .hero { position: relative; padding: 150px 2rem 100px; max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; min-height: 100vh; }
+        .hero-content h1 { font-size: 4rem; line-height: 1.1; margin-bottom: 1.5rem; font-weight: 800; }
+        .hero-content h1 .highlight-cyan { background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-subtitle { color: var(--text-secondary); font-size: 1.15rem; line-height: 1.7; margin-bottom: 2.5rem; max-width: 600px; }
+        .platform-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.5rem 1rem; border-radius: 50px; margin-bottom: 2rem; font-size: 0.85rem; }
+        .platform-badge::before { content: ''; width: 8px; height: 8px; background: var(--primary-green); border-radius: 50%; animation: pulse 2s infinite; }
+
+        .cta-buttons { display: flex; gap: 1.5rem; margin-bottom: 3rem; }
+        .btn { padding: 1rem 2rem; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary-green), var(--primary-cyan)); color: #fff; border: none; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(16, 185, 129, 0.4); }
+        .btn-secondary { background: transparent; color: var(--text-primary); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { border-color: var(--primary-green); background: rgba(16, 185, 129, 0.1); }
+
+        /* Top Feature Cards (Replacing old Stats) */
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+        .stat-card { background: var(--card-bg); padding: 1.5rem; border-radius: 16px; border: 1px solid var(--border-color); transition: all 0.3s ease; text-align: left; display: flex; flex-direction: column; gap: 0.8rem; }
+        .stat-card:hover { border-color: rgba(255, 255, 255, 0.1); transform: translateY(-5px); }
+        .stat-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+        .stat-card h3 { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+        .stat-card p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4; }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 100px auto 40px auto;
+            padding: 0 30px;
+            padding-top: 20px;
+        }
+
+        /* Header with Prerequisites */
+        .header-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .main-title {
+            font-size: 2.5rem; margin-bottom: 1rem; 
+        }
+        .main-title .highlight { 
+            background: linear-gradient(135deg, var(--primary-green), 
+            var(--primary-cyan)); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            font-weight: 800;
+        }
+
+    
+    .prerequisites-box {
+    background: linear-gradient(311deg, #06b6d41f, #ffe4e488);
+    padding: 18px 24px;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px var(--shadow-dark), 0 0 22px rgba(16, 185, 129, 0.4);
+    width: 100%;
+    max-width: 780px;
+    border: 1px solid #10b981;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 20px;
+    row-gap: 8px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+        
+
+
+        
+
+ .prerequisites-pill {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid #10b981;
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent-orange);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+    .prerequisites-pill-dot
+ {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #10b981;
+    box-shadow: 0 0 1px #10b981;
+}
+
+        .prerequisites-content {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .prerequisites-subtitle {
+            font-size: 13px;
+            color: var(--text-subtle);
+        }
+
+        .prerequisites-list {
+            list-style: none;
+            padding: 0;
+            margin: 6px 0 0 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .prerequisite-chip {
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.35);
+            color: var(--text-light);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .prerequisite-chip::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--accent-blue);
+            box-shadow: 0 0 8px var(--shadow-glow-blue);
+        }
+
+        .prerequisites-box h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent-orange);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .prerequisites-box ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .prerequisites-box li {
+            font-size: 13px;
+            color: var(--text-light);
+            margin: 6px 0;
+            padding-left: 18px;
+            position: relative;
+        }
+
+        .prerequisites-box li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--accent-orange);
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* Top Cards Row */
+        .top-cards {
+            display: grid;
+            grid-template-columns: 1fr 1.8fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px var(--shadow-dark), 0 0 15px var(--shadow-glow-blue);
+            border: 1px solid #22c55e;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px var(--shadow-dark), 0 0 25px var(--shadow-glow-blue);
+        }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .card-text {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text-light);
+        }
+
+        .glossary-term-chip {
+            background-color: transparent;
+            border-bottom: 1px dashed var(--accent-blue);
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--accent-blue);
+            position: relative;
+            padding: 2px 0;
+            display: inline-block;
+            line-height: 1.2;
+        }
+
+        .glossary-term-chip:hover {
+            border-bottom-style: solid;
+        }
+
+        .glossary-definition-popup {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            width: 250px;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--accent-orange);
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 12px;
+            color: var(--text-subtle);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            box-shadow: 0 0 15px var(--shadow-glow-orange);
+            pointer-events: none;
+        }
+
+        .glossary-term-chip:hover .glossary-definition-popup {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .glossary-definition-popup strong {
+            color: var(--accent-orange);
+        }
+
+        .inner-definition-box {
+            background-color: rgba(0, 255, 255, 0.08);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: var(--text-subtle);
+            box-shadow: inset 0 0 8px rgba(0, 255, 255, 0.1);
+        }
+
+        .inner-definition-box strong {
+            color: var(--accent-blue);
+        }
+
+        /* Algorithm Card */
+        
+        .algorithm-card {
+    background: linear-gradient(347deg, var(--primary-green), var(--primary-cyan));
+    border: 3px solid var(--accent-orange);
+    border-radius: 20px;
+    position: relative;
+}
+
+        .algorithm-card .card-title {
+            color: var(--text-white);
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .info-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 32px;
+            height: 32px;
+            background: var(--accent-orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 0 15px var(--shadow-glow-orange);
+        }
+
+        .algorithm-steps {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .algorithm-steps p {
+            color: var(--text-white);
+            font-size: 13px;
+            margin: 6px 0;
+            line-height: 1.6;
+        }
+
+        .algorithm-steps strong {
+            color: var(--accent-orange);
+        }
+
+        .method-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: absolute;
+            right: 20px;
+            top: 70px;
+        }
+
+        .method-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid var(--accent-blue);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #0f172a;
+        }
+
+        .method-btn:hover {
+            background: var(--accent-orange);
+            color: #ffffff;
+            transform: translateX(-5px);
+            box-shadow: 0 0 15px var(--shadow-glow-blue);
+        }
+
+        /* Modal Popup */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 2px solid var(--accent-blue);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px var(--shadow-dark), 0 0 30px var(--shadow-glow-blue);
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 35px;
+            height: 35px;
+            background: var(--accent-orange);
+            border: none;
+            border-radius: 50%;
+            color: #000;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            transform: rotate(90deg);
+            box-shadow: 0 0 15px var(--shadow-glow-orange);
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            color: var(--accent-blue);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-blue);
+        }
+
+        .modal-code {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid var(--accent-orange);
+        }
+
+        .modal-code pre {
+            color: var(--text-light);
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        .modal-code .keyword {
+            color: #ff79c6;
+        }
+
+        .modal-code .function {
+            color: #50fa7b;
+        }
+
+        .modal-code .comment {
+            color: #6272a4;
+            font-style: italic;
+        }
+
+        /* Manual Run-Through */
+        .manual-card {
+            background: var(--card-bg);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 40px var(--shadow-dark), 0 0 15px var(--shadow-glow-blue);
+    border: 1px solid #4ade80;
+    transition: transform 0.3s ease;
+        }
+
+        .manual-card .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--accent-blue);
+        }
+
+        .array-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .nav-arrow {
+            width: 35px;
+            height: 35px;
+            background: #ff6b00;
+            border: 2px solid var(--accent-orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--accent-orange);
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nav-arrow:hover {
+            background: #ff6b00;
+            color: #000;
+        }
+
+        .array-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .array-item {
+            width: 45px;
+            height: 45px;
+            background: var(--navbar-bg-main);
+            border: 2px solid var(--accent-blue);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-white);
+        }
+
+        .array-item.highlight {
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            border-color: #22c55e;
+            color: #000;
+            transform: scale(1.15);
+            box-shadow: 0 0 20px rgba(74, 222, 128, 0.5);
+        }
+
+        .target-circle {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            border: 4px solid var(--accent-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #000;
+            box-shadow: 0 0 25px rgba(74, 222, 128, 0.6);
+        }
+
+        /* Animation for the manual run-through */
+.array-item.scanning {
+    border-color: #ff6b00;
+    background: rgb(255, 140, 0);
+    transform: translateY(-5px);
+    transition: all 0.3s ease;
+}
+
+.array-item.found {
+    border-color: #00ff5e;
+    background: rgb(74, 222, 128);
+    box-shadow: 0 0 15px rgba(74, 222, 128, 0.4);
+    transform: scale(1.1);
+}
+
+.nav-arrow:hover {
+    color: var(--accent-blue);
+    transform: scale(1.2);
+}
+
+        .step-info {
+            text-align: left;
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+
+        .step-info strong {
+            color: var(--accent-orange);
+        }
+
+        .result-badge {
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            color: #000;
+            padding: 12px 25px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(74, 222, 128, 0.4);
+        }
+
+        /* Bottom Cards */
+        .bottom-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .how-works-card {
+            background: var(--card-bg);
+        }
+
+        .icon-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .icon-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin: 12px 0;
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .icon-list .icon {
+            width: 35px;
+            height: 35px;
+            min-width: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .icon.search { background: rgb(59, 131, 246); color: #3b82f6; }
+        .icon.check { background: rgb(16, 185, 129); color: #10b981; }
+        .icon.iterate { background: rgb(236, 72, 154); color: #ec4899; }
+        .icon.compare { background: rgb(138, 92, 246); color: #8b5cf6; }
+        .icon.error { background: rgb(239, 68, 68); color: #ef4444; }
+
+        /* Complexity Card */
+        .complexity-card {
+            background: linear-gradient(135deg, #6b8dd8 0%, #5a73d4 100%);
+            border: 2px solid var(--accent-orange);
+            position: relative;
+        }
+
+        .complexity-card .card-title {
+            color: var(--text-white);
+            margin-bottom: 15px;
+        }
+
+        /* Carousel Styles */
+        .carousel-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+
+        .carousel-slide {
+            min-width: 100%;
+            padding: 10px;
+        }
+
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--accent-orange);
+            border-radius: 50%;
+            color: var(--accent-orange);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .carousel-nav:hover {
+            background: var(--accent-orange);
+            color: #000;
+        }
+
+        .carousel-nav.prev {
+            left: 10px;
+        }
+
+        .carousel-nav.next {
+            right: 10px;
+        }
+
+        .carousel-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .carousel-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .carousel-dot.active {
+            background: var(--accent-orange);
+            width: 30px;
+            border-radius: 5px;
+        }
+
+        .case-card {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+
+        .case-card h4 {
+            color: var(--accent-orange);
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .case-card p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 8px 0;
+        }
+
+        .case-card .example {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        .case-card .example strong {
+            color: var(--accent-blue);
+        }
+
+        .graph-container {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            height: 200px;
+        }
+
+        .graph-title {
+            color: var(--text-white);
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .graph-svg {
+            width: 100%;
+            height: 150px;
+        }
+
+        .graph-curve {
+            stroke: var(--accent-orange);
+            stroke-width: 4;
+            fill: none;
+            filter: drop-shadow(0 0 8px var(--accent-orange));
+        }
+
+        .graph-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 11px;
+            text-align: center;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        /* Videos Section */
+        .videos-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px var(--shadow-dark), 0 0 15px var(--shadow-glow-blue);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .videos-button {
+            background: linear-gradient(135deg, var(--accent-orange), #ff6b00);
+            color: var(--text-white);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px var(--shadow-glow-orange);
+            transition: all 0.3s ease;
+        }
+
+        .videos-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px var(--shadow-glow-orange);
+        }
+
+         /* Learning Journey */
+        .journey { text-align: center; margin-bottom: 5rem; }
+        .journey h3 { font-size: 2rem; margin-bottom: 1rem; }
+        .journey-subtitle { color: var(--text-secondary); margin-bottom: 3rem; }
+        .journey-steps { display: flex; justify-content: center; align-items: center; gap: 1rem; max-width: 1000px; margin: 0 auto; }
+        .step { text-align: center; opacity: 0; transform: translateY(20px); }
+        .journey .step { cursor: pointer; }
+        .journey .step:hover .step-icon { transform: translateY(-6px) scale(1.04); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+        .journey .step:focus { outline: 3px solid rgba(16,185,129,0.12); outline-offset: 6px; border-radius: 12px; }
+        .step.animate { opacity: 1; transform: translateY(0); transition: all 0.6s ease; }
+        .step-icon { width: 80px; height: 80px; border-radius: 50%; background: var(--card-bg); border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.8rem; transition: all 0.3s; }
+        .step:nth-child(1) .step-icon { border-color: var(--primary-green); background: rgba(16, 185, 129, 0.1); }
+        .step:nth-child(3) .step-icon { border-color: var(--primary-cyan); background: rgba(6, 182, 212, 0.1); }
+        .step:nth-child(5) .step-icon { border-color: var(--primary-purple); background: rgba(139, 92, 246, 0.1); }
+        .step:nth-child(7) .step-icon { border-color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+        .step:nth-child(9) .step-icon { border-color: #ec4899; background: rgba(236, 72, 153, 0.1); }
+        .step-connector { width: 60px; height: 2px; background: linear-gradient(90deg, var(--border-color), transparent); }
+
+
+        /* Level Progress */
+        .level-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            padding: 20px;
+        }
+
+        .level-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+        }
+
+        .level-wrapper button {
+            background: var(--shadow-glow-blue);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .slider {
+            width: 100px;
+            height: 5px;
+            background: #ccc;
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+      
+        /* Inline all CSS from binary search for completeness */
+        .slider{width:100px;height:5px;background:#ccc;position:relative;overflow:hidden;border-radius:10px}
+        .slider::before{content:"";position:absolute;height:100%;width:0;background:#FF8C00;transition:width 1s ease}
+        .slider.active::before{width:100%}
+        .modal{display:none;position:fixed;z-index:100;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center}
+    
+
+
+        </style>
+    
+    </head>
+<body>
+     <nav>
+        <div class="nav-container">
+            <div class="gradient-blob"></div>
+                <div class="logo">
+                    <a href="index.html" class="logo-link" aria-label="Go to homepage">
+                        <div class="logo-icon">&lt;/&gt;</div>
+                        <span>CODEANIME</span>
+                    </a>
+                </div>
+        <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+                <svg viewBox="0 0 24 24" id="themeIcon">
+                    <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+
+   
+<div class="container">
+    <!-- Header with Prerequisites -->
+    <div class="header-section">
+        <h1 class="main-title">MASTERING <span class="highlight">LINEAR SEARCH</span></h1>
+        <div class="prerequisites-box">
+            <div class="prerequisites-pill">
+                <span class="prerequisites-pill-dot"></span>
+                <span>Prerequisites</span>
+            </div>
+            
+                <div class="prerequisites-content">
+                    <div class="prerequisites-subtitle">
+                        Make sure you’re comfortable with these ideas before diving into the visualization:
+                    </div>
+                    <ul class="prerequisites-list">
+                        <li class="prerequisites-chip">Arrays</li>
+                        <li class="prerequisites-chip">Basic Loops</li>
+                        <li class="prerequisites-chip">Time Complexity</li>
+                    </ul>
+                </div>
+                
+        </div>
+    </div>
+
+        <div class="top-cards">
+            <div class="card">
+                <h3 class="card-title">What is a Linear Search?</h3>
+                <div class="main-topic-text">
+                    <p>
+                        <span class="glossary-term-chip">Linear Search
+                            <span class="glossary-definition-popup">
+                                <strong>Linear Search:</strong> A simple searching algorithm that checks every element in the array sequentially until the target is found or the end is reached.
+                            </span>
+                        </span>
+                        is the simplest searching algorithm. It works by <strong>sequentially checking each element</strong> in the array from start to finish until the target element is found or the array ends. This algorithm works on both <strong>sorted and unsorted arrays</strong>.
+                    </p>
+
+                    <div class="inner-definition-box">
+                        💡 <strong>Real-World Analogy:</strong> Imagine searching for a specific book on a shelf 📚 — you check each book one by one from left to right until you find the one you're looking for.
+                    </div>
+
+                    <h3 style="margin-top:25px;">Sequential Search Approach</h3>
+                    <ul>
+                        <li>Start from the <strong>first element</strong> of the array.</li>
+                        <li>Compare each element with the target value.</li>
+                        <li>If a match is found, return the <strong>index</strong> of that element.</li>
+                        <li>If the end of the array is reached without finding the target, return <strong>-1</strong>.</li>
+                        <li>Continue until the element is found or array ends.</li>
+                    </ul>
+
+                    <div class="inner-definition-box">
+                        🧩 <strong>Key Principle:</strong>
+                        <ul style="margin: 8px 0 0 18px;">
+                            <li>Works on both sorted and unsorted arrays.</li>
+                            <li>Checks every element one by one.</li>
+                            <li>Simple but can be slow for large datasets: O(n).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card algorithm-card">
+                <div class="info-icon">i</div>
+                <h3 class="card-title">Algorithm: Linear Search (Array A, Value x)</h3>
+                <div class="algorithm-steps">
+                    <p><strong>Step 1:</strong> Start from index i = 0</p>
+                    <p><strong>Step 2:</strong> While i < n, repeat the following steps:</p>
+                    <p><strong>Step 3:</strong> If A[i] == x, return i</p>
+                    <p><strong>Step 4:</strong> Increment i by 1</p>
+                    <p><strong>Step 5:</strong> If i >= n, return -1 (element not found)</p>
+                    <p><strong>Step 6:</strong> Exit</p>
+                </div>
+                <div class="method-buttons">
+                    <button class="method-btn" onclick="openModal('iteration')">Iteration Method</button>
+                    <button class="method-btn" onclick="openModal('recursive')">Recursive Method</button>
+                </div>
+
+                 <div class="stack-image" style="text-align:center; margin-top:20px;">
+                        <img src="images\linearSearch.png" 
+                             alt="Linear Search Visualization" 
+                             style="max-width:50%; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+                    </div>
+            </div>
+
+            
+        </div>
+
+        <div class="manual-card">
+    <h3 class="card-title">Manual Run-Through: Search for 11</h3>
+    <p class="card-text" style="margin-bottom: 15px;">We will search for value 11 in the array: [5, 9, 3, 11, 7, 2, 15, 1]</p>
+    
+    <div class="array-container">
+        <div class="nav-arrow" id="prevStep" style="cursor: pointer;">◄</div>
+        <div class="array-row" id="manualArrayRow">
+            <div class="array-item">5</div>
+            <div class="array-item">9</div>
+            <div class="array-item">3</div>
+            <div class="array-item">11</div>
+            <div class="array-item">7</div>
+            <div class="array-item">2</div>
+            <div class="array-item">15</div>
+            <div class="array-item">1</div>
+        </div>
+        <div class="nav-arrow" id="nextStep" style="cursor: pointer;">►</div>
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 30px; align-items: center; margin-top: 25px; flex-wrap: wrap;">
+        <div class="target-circle">11</div>
+        <div class="step-info" id="stepDescription">
+            <p>Click the <strong>Right Arrow (►)</strong> to start the search.</p>
+        </div>
+    </div>
+    
+    <div style="text-align: center; min-height: 40px;">
+        <span class="result-badge" id="manualResult" style="display: none;">
+            <i class="fas fa-check-circle"></i> Result: Value 11 is found at index 3
+        </span>
+    </div>
+</div>
+
+        <div class="bottom-cards">
+            <div class="card how-works-card">
+                <h3 class="card-title">How Linear Search Works</h3>
+                <ul class="icon-list">
+                    <li>
+                        <span class="icon search"><i class="fas fa-arrow-right"></i></span>
+                        <span>Start from the first element and move sequentially through the array</span>
+                    </li>
+                    <li>
+                        <span class="icon compare"><i class="fas fa-equals"></i></span>
+                        <span>Compare each element with the target value</span>
+                    </li>
+                    <li>
+                        <span class="icon check"><i class="fas fa-check-circle"></i></span>
+                        <span>If a match is found, return the index immediately</span>
+                    </li>
+                    <li>
+                        <span class="icon iterate"><i class="fas fa-redo"></i></span>
+                        <span>Continue checking until the target is found or array ends</span>
+                    </li>
+                    <li>
+                        <span class="icon error"><i class="fas fa-times-circle"></i></span>
+                        <span>If no match is found after checking all elements, return -1</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card complexity-card">
+                <h3 class="card-title">Linear Search Time Complexity</h3>
+                <div class="carousel-container">
+                    <button class="carousel-nav prev" onclick="changeSlide(-1)">◄</button>
+                    <button class="carousel-nav next" onclick="changeSlide(1)">►</button>
+                    
+                    <div class="carousel-track" id="carouselTrack">
+                        <div class="carousel-slide">
+                            <p style="color: rgba(255, 255, 255, 0.9); font-size: 13px; line-height: 1.6; margin-bottom: 15px;">
+                                Linear Search has a time complexity of <strong style="color: var(--accent-orange); font-size: 15px;">O(n)</strong> where n is the number of elements in the array.
+                            </p>
+                            <div class="graph-container">
+                                <div class="graph-title">Time Complexity Graph</div>
+                                <svg class="graph-svg" viewBox="0 0 300 150" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#ff8c00" stop-opacity="1" />
+                                                <stop offset="100%" stop-color="#ffb84d" stop-opacity="1" />
+                                            </linearGradient>
+                                    </defs>
+                                    <path class="graph-curve" d="M0 140 L300 10" style="stroke: url(#grad); stroke-linecap: round; stroke-width: 4; fill: none;" />
+                                </svg>
+                                <div class="graph-label">Time increases linearly as number of values increases</div>
+                            </div>
+                        </div>
+
+                        <div class="carousel-slide">
+                            <div class="case-card">
+                                <h4>⭐ Best Case Scenario: O(1)</h4>
+                                <p>The best case occurs when the target element is the first element in the array.</p>
+                                <p><strong style="color: var(--accent-orange);">Time Complexity:</strong> O(1) - Constant time</p>
+                                <div class="example">
+                                    <p><strong>Example:</strong></p>
+                                    <p>Array: [11, 3, 5, 7, 9, 13, 15, 1]</p>
+                                    <p>Target: 11</p>
+                                    <p style="margin-top: 8px;">Step 1: Check arr[0] = 11 ✅</p>
+                                    <p style="margin-top: 8px; color: #4ade80;"><strong>Result:</strong> Only 1 comparison needed</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="carousel-slide">
+                            <div class="case-card">
+                                <h4>⚠️ Worst Case Scenario: O(n)</h4>
+                                <p>The worst case occurs when the target element is the last element or not present in the array.</p>
+                                <p><strong style="color: var(--accent-orange);">Time Complexity:</strong> O(n) - Linear time</p>
+                                <div class="example">
+                                    <p><strong>Example:</strong></p>
+                                    <p>Array: [3, 5, 7, 9, 11, 13, 15, 1]</p>
+                                    <p>Target: 1 (last element)</p>
+                                    <p style="margin-top: 8px;">Must check all 8 elements</p>
+                                    <p>arr[0]=3, arr[1]=5, arr[2]=7...arr[7]=1 ✅</p>
+                                    <p style="margin-top: 8px; color: #f87171;"><strong>Result:</strong> 8 comparisons needed (n comparisons)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-indicators">
+                    <div class="carousel-dot active" onclick="goToSlide(0)"></div>
+                    <div class="carousel-dot" onclick="goToSlide(1)"></div>
+                    <div class="carousel-dot" onclick="goToSlide(2)"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="videos-section">
+            <button class="videos-button"><i class="fas fa-play-circle"></i> LEARN MORE WITH VIDEOS</button>
+        </div>
+
+       
+
+    <!-- Method Modal -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <h3 class="modal-title" id="modalTitle">Iteration Method</h3>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <div class="journey">
+            <h3>Your Learning <span class="highlight">Journey</span></h3>
+            <div class="journey-steps">
+                <div class="step" role="button" tabindex="0" data-href="linearSearch1.html"><div class="step-icon">📖</div><h4>Step 1</h4><p>Learn Basics</p></div><div class="step-connector"></div>
+                <div class="step" role="button" tabindex="0" data-href="linearSearchVis.html"><div class="step-icon">▶️</div><h4>Step 2</h4><p>Visualize Algorithm</p></div><div class="step-connector"></div>
+                <div class="step" role="button" tabindex="0" data-href="linearSearchQuiz.html"><div class="step-icon">🎓</div><h4>Step 3</h4><p>Take Quiz</p></div><div class="step-connector"></div>
+                <div class="step" role="button" tabindex="0" data-href="linearSearchCode.html"><div class="step-icon">&lt;/&gt;</div><h4>Step 4</h4><p>Write Code</p></div><div class="step-connector"></div>
+                <div class="step" role="button" tabindex="0" data-href="linearSearchMastery.html"><div class="step-icon">🏆</div><h4>Step 5</h4><p>Master Topic</p></div>
+            </div>
+        </div>
+
+    <script>
+         const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themes = ['dark', 'light', 'blue'];
+        const themeIcons = {
+            dark: '<path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>',
+            light: '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>',
+            blue: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line>'
+        };
+
+        let currentTheme = localStorage.getItem('dsa-theme') || 'dark';
+
+        function applyTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            themeIcon.innerHTML = themeIcons[theme];
+            localStorage.setItem('dsa-theme', theme);
+        }
+
+        applyTheme(currentTheme);
+
+        themeToggle.addEventListener('click', () => {
+            let nextIndex = (themes.indexOf(currentTheme) + 1) % themes.length;
+            currentTheme = themes[nextIndex];
+            applyTheme(currentTheme);
+        });
+  
+        function openModal(method) {
+            const modal = document.getElementById('modalOverlay');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+
+            if (method === 'iteration') {
+                title.textContent = 'Iteration Method';
+                body.innerHTML = `
+                    <p style="color: var(--text-light); line-height: 1.8; margin-bottom: 20px;">
+                        The iterative approach uses a loop to check each element sequentially until the target is found.
+                    </p>
+                    <div class="modal-code">
+                        <pre><span class="keyword" style="color:#ff79c6">function</span> <span class="function" style="color:#50fa7b">linearSearchIterative</span>(arr, x) {
+    <span class="keyword" style="color:#ff79c6">for</span> (<span class="keyword" style="color:#ff79c6">let</span> i = 0; i < arr.length; i++) {
+        <span class="comment" style="color:#6272a4;font-style:italic">// Check if current element matches target</span>
+        <span class="keyword" style="color:#ff79c6">if</span> (arr[i] == x)
+            <span class="keyword" style="color:#ff79c6">return</span> i;
+    }
+    
+    <span class="comment" style="color:#6272a4;font-style:italic">// Element not found</span>
+    <span class="keyword" style="color:#ff79c6">return</span> -1;
+}</pre>
+                    </div>
+                    <p style="color: var(--text-light); line-height: 1.8; margin-top: 15px;">
+                        <strong style="color: var(--accent-orange);">Key Points:</strong><br>
+                        • Uses a simple for loop<br>
+                        • Checks elements sequentially<br>
+                        • Very easy to understand and implement<br>
+                        • Works on sorted and unsorted arrays
+                    </p>
+                `;
+            } else if (method === 'recursive') {
+                title.textContent = 'Recursive Method';
+                body.innerHTML = `
+                    <p style="color: var(--text-light); line-height: 1.8; margin-bottom: 20px;">
+                        The recursive approach checks one element at a time and calls itself with the next index.
+                    </p>
+                    <div class="modal-code">
+                        <pre><span class="keyword" style="color:#ff79c6">function</span> <span class="function" style="color:#50fa7b">linearSearchRecursive</span>(arr, x, index = 0) {
+    <span class="comment" style="color:#6272a4;font-style:italic">// Base case: reached end of array</span>
+    <span class="keyword" style="color:#ff79c6">if</span> (index >= arr.length)
+        <span class="keyword" style="color:#ff79c6">return</span> -1;
+    
+    <span class="comment" style="color:#6272a4;font-style:italic">// Check if current element matches</span>
+    <span class="keyword" style="color:#ff79c6">if</span> (arr[index] == x)
+        <span class="keyword" style="color:#ff79c6">return</span> index;
+    
+    <span class="comment" style="color:#6272a4;font-style:italic">// Recursively check next element</span>
+    <span class="keyword" style="color:#ff79c6">return</span> linearSearchRecursive(arr, x, index + 1);
+}</pre>
+                    </div>
+                    <p style="color: var(--text-light); line-height: 1.8; margin-top: 15px;">
+                        <strong style="color: var(--accent-orange);">Key Points:</strong><br>
+                        • Uses recursive function calls<br>
+                        • Checks one element per recursion<br>
+                        • Less efficient due to call stack<br>
+                        • Demonstrates recursion concept
+                    </p>
+                `;
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        function closeModalOnOverlay(event) {
+            if (event.target.id === 'modalOverlay') {
+                closeModal();
+            }
+        }
+
+        let currentSlide = 0;
+        const totalSlides = 3;
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide < 0) currentSlide = totalSlides - 1;
+            if (currentSlide >= totalSlides) currentSlide = 0;
+            updateCarousel();
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateCarousel();
+        }
+
+        function updateCarousel() {
+            const track = document.getElementById('carouselTrack');
+            const dots = document.querySelectorAll('.carousel-dot');
+            
+            track.style.transform = `translateX(-${currentSlide * 100}%)`;
+            
+            dots.forEach((dot, index) => {
+                if (index === currentSlide) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+                if (document.getElementById('sidebar').classList.contains('active')) {
+                    toggleSidebar();
+                }
+            }
+        });
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const hamburger = document.getElementById('hamburger');
+            
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        }
+
+
+ function selectAlgorithm(algorithm) {
+    // Mapping IDs to filenames
+    const routes = {
+        'linear-search': 'linearSearch_L1.html',
+        'binary-search': 'binarySearch_L1.html',
+        'quick-sort': 'quickSort_L1.html',
+        'merge-sort': 'mergeSort_L1.html',
+        'bubble-sort': 'bubbleSort_L1.html',
+        'stack': 'stack_L1.html',
+        'queue': 'queueL1.html',
+        'selection-sort': 'selectionSort_L1.html'
+    };
+
+    const targetPage = routes[algorithm];
+
+    if (targetPage) {
+        // Redirect to the new page
+        window.location.href = targetPage;
+    } else {
+        console.error("Route not found for:", algorithm);
+        toggleSidebar();
+    }
+}
+document.addEventListener("DOMContentLoaded", () => {
+    // Get the current filename (e.g., "quick_sort.html")
+    const currentPage = window.location.pathname.split("/").pop();
+    
+    // Map of filenames back to IDs
+    const pageToId = {
+        'quickSort_L1.html': 'quick-sort',
+        'binarySearch_L1.html': 'binary-search',
+        'linearSearch_L1.html': 'linear-search',
+        'mergeSort_L1.html': 'merge-sort',
+        'bubbleSort_L1.html': 'bubble-sort',
+        'stack_L1.html': 'stack',
+        'queueL1.html': 'queue',
+        'selectionSort_L1.html': 'selection-sort'
+
+    };
+
+    const activeId = pageToId[currentPage];
+    if (activeId) {
+        // Find the menu item with the matching onclick and add 'active'
+        const menuItems = document.querySelectorAll('.menu-item');
+        menuItems.forEach(item => {
+            if (item.getAttribute('onclick').includes(activeId)) {
+                item.classList.add('active');
+            }
+        });
+    }
+
+    // Reveal journey steps with a staggered animation (makes the hidden .step elements visible)
+    const journeySteps = document.querySelectorAll('.journey .step');
+    const journeyDefaults = [
+        'linearSearch1.html',
+        'linearSearchVis.html',
+        'linearSearchQuiz.html',
+        'linearSearchCode.html',
+        'linearSearchMastery.html'
+    ];
+    journeySteps.forEach((s, i) => setTimeout(() => s.classList.add('animate'), i * 150));
+
+    // Attach click + keyboard handlers to navigate when a step is activated
+    journeySteps.forEach((s, i) => {
+        s.addEventListener('click', () => {
+            const href = s.dataset.href || journeyDefaults[i];
+            if (href) window.location.href = href;
+        });
+        s.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                const href = s.dataset.href || journeyDefaults[i];
+                if (href) window.location.href = href;
+            }
+        });
+    });
+});
+
+
+        const l1 = document.getElementById("l1");
+        const l2 = document.getElementById("l2");
+        const l3 = document.getElementById("l3");
+        const slider1 = document.getElementById("slider1");
+        const slider2 = document.getElementById("slider2");
+        const modal = document.getElementById("quizModal");
+        const startQuiz = document.getElementById("startQuiz");
+        const cancelBtn = document.getElementById("cancelBtn");
+
+        let level2Unlocked = false;
+
+        l1.addEventListener("click", () => {
+            slider1.classList.add("active");
+        });
+
+        l2.addEventListener("click", () => {
+            if (!level2Unlocked) {
+                modal.style.display = "flex";
+            }
+        });
+
+        l3.addEventListener("click", () => {
+            if (!level2Unlocked) {
+                modal.style.display = "flex";
+            }
+        });
+
+        startQuiz.addEventListener("click", () => {
+            window.location.href = "linearSearch_L1_Quiz.html";
+        });
+
+        cancelBtn.addEventListener("click", () => {
+            modal.style.display = "none";
+        });
+
+        // Manual Run-Through Logic
+const manualItems = document.querySelectorAll('#manualArrayRow .array-item');
+const stepText = document.getElementById('stepDescription');
+const resultBadge = document.getElementById('manualResult');
+const nextBtn = document.getElementById('nextStep');
+const prevBtn = document.getElementById('prevStep');
+
+let manualStep = -1; // -1 means search hasn't started
+const targetValue = 11;
+const arrayData = [5, 9, 3, 11, 7, 2, 15, 1];
+
+function updateManualStep() {
+    // Reset all items
+    manualItems.forEach(item => item.classList.remove('scanning', 'found'));
+    resultBadge.style.display = 'none';
+
+    if (manualStep === -1) {
+        stepText.innerHTML = `<p>Click the <strong>Right Arrow (►)</strong> to start the search.</p>`;
+        return;
+    }
+
+    // Highlight current scanning item
+    manualItems[manualStep].classList.add('scanning');
+
+    if (arrayData[manualStep] === targetValue) {
+        // Found target
+        manualItems[manualStep].classList.remove('scanning');
+        manualItems[manualStep].classList.add('found');
+        stepText.innerHTML = `<p><strong>Step ${manualStep + 1}:</strong> Check arr[${manualStep}] = ${arrayData[manualStep]} ✅ <strong>Found!</strong></p>`;
+        resultBadge.style.display = 'inline-block';
+    } else {
+        // Not found yet
+        stepText.innerHTML = `<p><strong>Step ${manualStep + 1}:</strong> Check arr[${manualStep}] = ${arrayData[manualStep]} ≠ ${targetValue}</p>`;
+    }
+}
+
+nextBtn.addEventListener('click', () => {
+    // If already found (at index 3) or at end, stop
+    if (manualStep < arrayData.length - 1 && (manualStep === -1 || arrayData[manualStep] !== targetValue)) {
+        manualStep++;
+        updateManualStep();
+    }
+});
+
+prevBtn.addEventListener('click', () => {
+    if (manualStep > -1) {
+        manualStep--;
+        updateManualStep();
+    }
+});
+
+        // Make the logo clickable without using a visible anchor
+        const logo = document.querySelector('.logo');
+        if (logo) {
+            logo.addEventListener('click', () => {
+                window.location.href = 'index.html';
+            });
+            // Keyboard accessibility: Enter or Space activates the link
+            logo.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+
+       
+    </script>
+
+   
+</body>
+</html>
