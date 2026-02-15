@@ -1379,56 +1379,7 @@
         }
 
 
- function selectAlgorithm(algorithm) {
-    // Mapping IDs to filenames
-    const routes = {
-        'linear-search': 'linearSearch_L1.html',
-        'binary-search': 'binarySearch_L1.html',
-        'quick-sort': 'quickSort_L1.html',
-        'merge-sort': 'mergeSort_L1.html',
-        'bubble-sort': 'bubbleSort_L1.html',
-        'stack': 'stack_L1.html',
-        'queue': 'queueL1.html',
-        'selection-sort': 'selectionSort_L1.html'
-    };
-
-    const targetPage = routes[algorithm];
-
-    if (targetPage) {
-        // Redirect to the new page
-        window.location.href = targetPage;
-    } else {
-        console.error("Route not found for:", algorithm);
-        toggleSidebar();
-    }
-}
-document.addEventListener("DOMContentLoaded", () => {
-    // Get the current filename (e.g., "quick_sort.html")
-    const currentPage = window.location.pathname.split("/").pop();
-    
-    // Map of filenames back to IDs
-    const pageToId = {
-        'quickSort_L1.html': 'quick-sort',
-        'binarySearch_L1.html': 'binary-search',
-        'linearSearch_L1.html': 'linear-search',
-        'mergeSort_L1.html': 'merge-sort',
-        'bubbleSort_L1.html': 'bubble-sort',
-        'stack_L1.html': 'stack',
-        'queueL1.html': 'queue',
-        'selectionSort_L1.html': 'selection-sort'
-
-    };
-
-    const activeId = pageToId[currentPage];
-    if (activeId) {
-        // Find the menu item with the matching onclick and add 'active'
-        const menuItems = document.querySelectorAll('.menu-item');
-        menuItems.forEach(item => {
-            if (item.getAttribute('onclick').includes(activeId)) {
-                item.classList.add('active');
-            }
-        });
-    }
+ 
 
     // Reveal journey steps with a staggered animation (makes the hidden .step elements visible)
     const journeySteps = document.querySelectorAll('.journey .step');
@@ -1455,43 +1406,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     });
-});
 
 
-        const l1 = document.getElementById("l1");
-        const l2 = document.getElementById("l2");
-        const l3 = document.getElementById("l3");
-        const slider1 = document.getElementById("slider1");
-        const slider2 = document.getElementById("slider2");
-        const modal = document.getElementById("quizModal");
-        const startQuiz = document.getElementById("startQuiz");
-        const cancelBtn = document.getElementById("cancelBtn");
 
-        let level2Unlocked = false;
-
-        l1.addEventListener("click", () => {
-            slider1.classList.add("active");
-        });
-
-        l2.addEventListener("click", () => {
-            if (!level2Unlocked) {
-                modal.style.display = "flex";
-            }
-        });
-
-        l3.addEventListener("click", () => {
-            if (!level2Unlocked) {
-                modal.style.display = "flex";
-            }
-        });
-
-        startQuiz.addEventListener("click", () => {
-            window.location.href = "linearSearch_L1_Quiz.html";
-        });
-
-        cancelBtn.addEventListener("click", () => {
-            modal.style.display = "none";
-        });
+       
 
         // Manual Run-Through Logic
 const manualItems = document.querySelectorAll('#manualArrayRow .array-item');
